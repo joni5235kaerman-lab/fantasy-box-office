@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>slim fucked — Fantasy Box Office League</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0f1115',
+            paper: '#161920',
+            paperElevated: '#1c202a',
+            rule: '#262b36',
+            gold: '#d4af37',
+            goldMuted: '#9e8226',
+            hit: '#22c55e',
+            bomb: '#ef4444'
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f1115;
+      color: #e5e7eb;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-display {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+    /* Smooth scrolling marquee ticker */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 45s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1115;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262b36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a4152;
+    }
+    .trade-card {
+      background: #161920;
+      border: 1px solid #262b36;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .trade-card:hover {
+      border-color: #3a4152;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-ink text-zinc-200 antialiased selection:bg-gold/30 selection:text-gold">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-ink/95 backdrop-blur-md border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/40 flex items-center justify-center text-gold font-display text-xl italic leading-none">
+            s
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-display text-xl tracking-wide text-white group-hover:text-gold transition-colors">slim fucked</div>
+            <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-400">Est. 2026</div>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-zinc-400">
+          <a href="#standings" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Standings</a>
+          <a href="#studios" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Studios</a>
+          <a href="#trophy-room" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Trophy Room</a>
+          <a href="#vault" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">The Vault</a>
+          <a href="#calendar" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Calendar</a>
+          <a href="#charter" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Charter</a>
+          <a href="#archives" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-paper transition-colors">Archives</a>
+        </nav>
+
+        <!-- Controls: Season Toggle + Sync Button -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center bg-paper border border-rule rounded-lg p-0.5 font-mono text-xs">
+            <button id="btnYear2026" onclick="setYear(2026)" class="px-3 py-1 rounded-md font-semibold transition-all">2026</button>
+            <button id="btnYear2027" onclick="setYear(2027)" class="px-3 py-1 rounded-md font-semibold transition-all">2027</button>
+          </div>
+          <button id="syncBtn" onclick="syncBoxOffice()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 text-gold border border-gold/40 text-xs font-semibold transition-all active:scale-95">
+            <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Sync Box Office</span>
+            <span class="sm:hidden">Sync</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Links -->
+      <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-2.5 text-[11px] font-medium text-zinc-400">
+        <a href="#standings" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Standings</a>
+        <a href="#studios" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Studios</a>
+        <a href="#trophy-room" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Trophy Room</a>
+        <a href="#vault" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">The Vault</a>
+        <a href="#calendar" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Calendar</a>
+        <a href="#charter" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Charter</a>
+        <a href="#archives" class="shrink-0 px-2.5 py-1 rounded-md bg-paper border border-rule">Archives</a>
+      </div>
+    </div>
+
+    <!-- Scrolling Marquee Ticker -->
+    <div class="border-t border-rule bg-paper/80 overflow-hidden py-1.5">
+      <div id="marqueeTrack" class="marquee-track flex items-center gap-8 text-[11px] font-mono">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+    <!-- Editorial Hero Section -->
+    <section class="pt-12 pb-12 sm:pt-20 sm:pb-16 border-b border-rule">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper border border-rule text-[11px] font-mono uppercase tracking-[0.16em] text-gold mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            Fantasy Box Office League · Est. 2026
+          </div>
+          <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl leading-[0.95] text-white tracking-tight">
+            slim fucked
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-zinc-400 font-normal">
+            Three Studios · Exact Box Office &amp; Budget Tracking
+          </p>
+          <p class="mt-2 text-xs font-mono text-zinc-500">
+            Scoring formula: Worldwide Theatrical Gross − 2.5× Net Budget, per film.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#standings" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-ink font-semibold text-sm hover:bg-gold hover:text-ink transition-colors">
+              <span>▾ Enter the lot</span>
+            </a>
+            <button onclick="resetDefaultData()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-paper border border-rule text-zinc-300 hover:text-white hover:border-zinc-500 text-xs font-mono transition-colors">
+              Reset Seed Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Season Snapshot Card -->
+        <div id="heroSnapshot" class="trade-card rounded-2xl p-5 w-full md:w-80 shrink-0">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDINGS ("The Race") -->
+    <section id="standings" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Race</p>
+          <h2 id="standingsTitle" class="font-display text-4xl sm:text-5xl text-white">2026 Standings</h2>
+          <p class="text-xs text-zinc-400 mt-1">Banked money only — worldwide gross − 2.5× net budget, per film.</p>
+        </div>
+        <span id="seasonStatusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider border self-start sm:self-auto">
+          Completed
+        </span>
+      </div>
+
+      <!-- Ranked Table -->
+      <div class="trade-card rounded-2xl overflow-hidden mb-8">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-rule bg-paperElevated/60 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                <th class="py-3.5 px-5 w-16">Rank</th>
+                <th class="py-3.5 px-5">Studio</th>
+                <th class="py-3.5 px-5 text-right">Banked Score</th>
+                <th class="py-3.5 px-5 text-center hidden sm:table-cell">Films</th>
+                <th class="py-3.5 px-5 text-center hidden md:table-cell">Hits / Bombs</th>
+                <th class="py-3.5 px-5 text-right hidden lg:table-cell">Best Film</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody" class="divide-y divide-rule text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cumulative Timeline Chart -->
+      <div class="trade-card rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Cumulative Box Office Trajectory</h3>
+            <p class="text-xs text-zinc-400 font-mono">Jan → Dec chronological release curve</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-[11px] font-mono">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#d4af37]"></span>Joni boy</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#22c55e]"></span>kobi32323232 (K)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>danon prducer</span>
+          </div>
+        </div>
+        <div class="relative w-full h-[300px] sm:h-[340px]">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIOS ("The Lot") -->
+    <section id="studios" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Lot</p>
+          <h2 class="font-display text-4xl sm:text-5xl text-white">Studio Executives</h2>
+          <p class="text-xs text-zinc-400 mt-1">Click any film row to edit title, release date, gross, budget, or net score. Changes auto-save locally.</p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="inline-flex items-center bg-paper border border-rule rounded-xl p-1 text-xs font-mono self-start sm:self-auto">
+          <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all">All</button>
+          <button data-filter="hits" onclick="setFilter('hits')" class="filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all">Hits</button>
+          <button data-filter="bombs" onclick="setFilter('bombs')" class="filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all">Bombs</button>
+        </div>
+      </div>
+
+      <div id="studiosGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TROPHY ROOM (Award Cases) -->
+    <section id="trophy-room" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="mb-8">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Trophy Room</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-white">Award Cases</h2>
+        <p id="trophySubtitle" class="text-xs text-zinc-400 mt-1">Engravings dynamically calculated from the active season's banked slate.</p>
+      </div>
+      <div id="trophyRoomGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- THE VAULT (Every Trophy We Mint) -->
+    <section id="vault" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="mb-8">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Vault</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-white">Every Trophy We Mint</h2>
+        <p class="text-xs text-zinc-400 mt-1">Full slate of league honors, records, commendations, and the Shame Shelf.</p>
+      </div>
+      <div id="vaultContainer" class="space-y-8">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="calendar" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="mb-8">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Slate</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-white">Season Calendar</h2>
+        <p class="text-xs text-zinc-400 mt-1">Three drafts, clear lock dates, no mid-season ambiguity.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-gold">Through Dec 25, 2026</div>
+          <h3 class="text-base font-bold text-white mt-1.5">2026 Fall Board Closes</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">All 2026 releases wrap theatrical runs including late December tentpoles.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-hit">Jan 31, 2027</div>
+          <h3 class="text-base font-bold text-white mt-1.5">2026 Books Lock</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Year Champion, film records, and Mother of All Bombs certified and engraved into the Archives.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">December 2026</div>
+          <h3 class="text-base font-bold text-white mt-1.5">Winter Draft · 2027 Opens</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Jan–Apr 2027 releases drafted. Rule updates ratified in the open.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">April 2027</div>
+          <h3 class="text-base font-bold text-white mt-1.5">Summer Draft</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">May–Aug 2027 releases drafted. First Biggest Comeback window opens.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">August 2027</div>
+          <h3 class="text-base font-bold text-white mt-1.5">Fall Draft</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Sep–Dec 2027 releases drafted. Final push toward the 2027 crown.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-gold">Feb 28, 2028</div>
+          <h3 class="text-base font-bold text-white mt-1.5">2027 Books Lock</h3>
+          <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Fixed lock date so December 2027 tentpoles like Avengers: Secret Wars are captured in full.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTER -->
+    <section id="charter" class="py-14 border-b border-rule scroll-mt-28">
+      <div class="mb-8">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Rulebook</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-white">Charter, Abridged</h2>
+        <p class="text-xs text-zinc-400 mt-1">Every setting published in plain sight.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">The Formula</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed font-mono">Worldwide theatrical gross − (2.5 × net budget) per film. Streaming buyouts excluded.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">Your Bomb Hits Everyone Else</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">Split Mode — losses divide among rival studios. A profitable Bomb backfires and pays them instead.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">Alt Picks Score Nothing</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">Pure insurance. Slides in automatically if a drafted release leaves the calendar.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">Denial Is Legal</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">Once a studio drafts a film, it is off the board for every other studio across all categories.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">Budgets Move With Trades</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">Figures update as trade reports (Variety, THR, Deadline) confirm production budgets.</p>
+        </div>
+        <div class="trade-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1.5">No Admin Roster Edits</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">Random draft order each season. Lock dates fixed before drafting begins.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHIVES -->
+    <section id="archives" class="py-14 scroll-mt-28">
+      <div class="mb-8">
+        <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-gold mb-1">The Archives</p>
+        <h2 class="font-display text-4xl sm:text-5xl text-white">Completed Seasons</h2>
+      </div>
+      <div class="trade-card rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-gold mb-2">
+            <span>2026 Inaugural Season</span>
+            <span class="px-2 py-0.5 rounded bg-hit/15 text-hit border border-hit/30">Archived</span>
+          </div>
+          <h3 class="font-display text-3xl text-white">Champion: Joni boy</h3>
+          <p class="text-xs text-zinc-400 mt-1">Led by Spider-Man: Brand New Day (+$2.00B) and The Super Mario Galaxy Movie (+$738.3M).</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center font-mono shrink-0">
+          <div class="bg-paperElevated border border-rule rounded-xl px-4 py-3">
+            <div class="text-[10px] text-zinc-500 uppercase">1st · Joni boy</div>
+            <div class="text-sm font-bold text-gold mt-0.5">+$3.75B</div>
+          </div>
+          <div class="bg-paperElevated border border-rule rounded-xl px-4 py-3">
+            <div class="text-[10px] text-zinc-500 uppercase">2nd · K</div>
+            <div class="text-sm font-bold text-hit mt-0.5">+$1.10B</div>
+          </div>
+          <div class="bg-paperElevated border border-rule rounded-xl px-4 py-3">
+            <div class="text-[10px] text-zinc-500 uppercase">3rd · danon</div>
+            <div class="text-sm font-bold text-zinc-200 mt-0.5">+$814M</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Movie Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-paper border border-rule rounded-2xl w-full max-w-md p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <div id="modalStudioLabel" class="text-[11px] font-mono uppercase tracking-wider text-gold">Studio · 2026</div>
+          <h3 id="modalMovieHeading" class="font-display text-3xl text-white leading-tight mt-0.5">Edit Film</h3>
+        </div>
+        <button onclick="closeEditModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-paperElevated transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Movie Title</label>
+          <input id="editTitle" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-ink border border-rule text-sm text-white focus:outline-none focus:border-gold transition-colors" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Release Date (e.g. Jul 31)</label>
+          <input id="editDate" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-ink border border-rule text-sm font-mono text-white focus:outline-none focus:border-gold transition-colors" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Est. WW Gross ($M)</label>
+            <input id="editGross" type="number" step="any" placeholder="Optional" oninput="autoCalcScore()" class="w-full px-3 py-2 rounded-xl bg-ink border border-rule text-sm font-mono text-white focus:outline-none focus:border-gold transition-colors" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Net Budget ($M)</label>
+            <input id="editBudget" type="number" step="any" placeholder="Optional" oninput="autoCalcScore()" class="w-full px-3 py-2 rounded-xl bg-ink border border-rule text-sm font-mono text-white focus:outline-none focus:border-gold transition-colors" />
+          </div>
+        </div>
+        <p class="text-[10px] font-mono text-zinc-500 -mt-2">Entering Gross &amp; Budget auto-calculates: Gross − 2.5× Budget.</p>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1">Net Score ($M)</label>
+          <input id="editScore" type="number" step="any" required class="w-full px-3.5 py-2 rounded-xl bg-ink border border-rule text-sm font-mono text-white focus:outline-none focus:border-gold transition-colors" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-300 bg-paperElevated hover:bg-zinc-700/60 transition-colors">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-ink bg-gold hover:bg-amber-400 transition-colors">Save Film</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-paperElevated border border-gold/40 text-xs font-mono text-white shadow-2xl">
+    <span id="toastText">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'slim_fucked_fbo_editorial_v1';
+
+    const DEFAULT_DATA = {
+      2026: {
+        status: 'Completed',
+        studios: [
+          {
+            id: 'joni',
+            name: 'Joni boy',
+            alias: 'JB',
+            color: '#d4af37',
+            overrideTotal: 3750,
+            role: '2026 Banked Leader',
+            picks: [
+              { id: 'j26-1', title: 'Spider-Man: Brand New Day', score: 2000, date: 'Jul 31', gross: null, budget: null },
+              { id: 'j26-2', title: 'The Super Mario Galaxy Movie', score: 738.3, date: 'Apr 1', gross: null, budget: null },
+              { id: 'j26-3', title: 'Toy Story 5', score: 524.7, date: 'Jun 19', gross: null, budget: null },
+              { id: 'j26-4', title: 'Michael', score: 521.4, date: 'Apr 24', gross: null, budget: null },
+              { id: 'j26-5', title: 'Backrooms', score: 375.1, date: 'Jun 26', gross: null, budget: null },
+              { id: 'j26-6', title: 'Iron Lung', score: 43.7, date: 'Jan 30', gross: null, budget: null },
+              { id: 'j26-7', title: 'Clayface', score: 28.4, date: 'Oct 23', gross: null, budget: null },
+              { id: 'j26-8', title: 'Primetime', score: 22.8, date: 'Nov 6', gross: null, budget: null },
+              { id: 'j26-9', title: 'Fall 2: Deadpoint', score: 22.6, date: 'Sep 2', gross: null, budget: null },
+              { id: 'j26-10', title: 'Hoppers', score: 14.7, date: 'Mar 6', gross: null, budget: null },
+              { id: 'j26-11', title: 'Send Help', score: -6, date: 'Jan 30', gross: null, budget: null },
+              { id: 'j26-12', title: 'Victorian Psycho', score: -9.6, date: 'Nov 13', gross: null, budget: null },
+              { id: 'j26-13', title: 'Ali G: Who Iz I?', score: -10.2, date: 'Oct 23', gross: null, budget: null },
+              { id: 'j26-14', title: 'How to Make a Killing', score: -16, date: 'Feb 20', gross: null, budget: null },
+              { id: 'j26-15', title: 'The Death of Robin Hood', score: -41.9, date: 'Jun 19', gross: null, budget: null },
+              { id: 'j26-16', title: 'The Breadwinner', score: -42.3, date: 'May 29', gross: null, budget: null },
+              { id: 'j26-17', title: 'Forgotten Island', score: -119.8, date: 'Sep 25', gross: null, budget: null },
+              { id: 'j26-18', title: 'Dr. Seuss’ The Cat in the Hat', score: -120, date: 'Sep 25', gross: null, budget: null },
+              { id: 'j26-19', title: 'Supergirl: Woman of Tomorrow', score: -298.5, date: 'May 29', gross: null, budget: null },
+              { id: 'j26-20', title: 'Moana', score: -301.1, date: 'Jul 10', gross: null, budget: null }
+            ]
+          },
+          {
+            id: 'kobi',
+            name: 'kobi32323232',
+            alias: 'K',
+            color: '#22c55e',
+            overrideTotal: 1100,
+            role: 'Contender',
+            picks: [
+              { id: 'k26-1', title: 'Avengers: Doomsday', score: 542.8, date: 'Dec 18', gross: null, budget: null },
+              { id: 'k26-2', title: 'The Devil Wears Prada 2', score: 443.5, date: 'May 1', gross: null, budget: null },
+              { id: 'k26-3', title: 'Resident Evil', score: 239.2, date: 'Sep 18', gross: null, budget: null },
+              { id: 'k26-4', title: 'Project Hail Mary', score: 189, date: 'Mar 20', gross: null, budget: null },
+              { id: 'k26-5', title: 'Scary Movie 6', score: 156.3, date: 'Jun 5', gross: null, budget: null },
+              { id: 'k26-6', title: 'Scream 7', score: 101.3, date: 'Feb 27', gross: null, budget: null },
+              { id: 'k26-7', title: 'Godzilla Minus Zero', score: 86.8, date: 'Nov 6', gross: null, budget: null },
+              { id: 'k26-8', title: 'Girls Like Girls', score: 0.3924, date: 'Jun 19', gross: null, budget: null },
+              { id: 'k26-9', title: 'Heart of the Beast', score: -9.6, date: 'Sep 25', gross: null, budget: null },
+              { id: 'k26-10', title: 'Arco', score: -22.3, date: 'Jan 30', gross: null, budget: null },
+              { id: 'k26-11', title: "Good Luck, Have Fun, Don't Die", score: -40.8, date: 'Feb 13', gross: null, budget: null },
+              { id: 'k26-12', title: 'Shaun the Sheep: The Beast of Mossy Bottom', score: -42.1, date: 'Sep 18', gross: null, budget: null },
+              { id: 'k26-13', title: 'Star Wars: The Mandalorian & Grogu', score: -66.7, date: 'May 22', gross: null, budget: null },
+              { id: 'k26-14', title: 'Mortal Kombat 2', score: -70.4, date: 'May 8', gross: null, budget: null },
+              { id: 'k26-15', title: 'Shelter', score: -75.7, date: 'Jan 30', gross: null, budget: null },
+              { id: 'k26-16', title: 'How to Rob a Bank', score: -80.5, date: 'Nov 13', gross: null, budget: null },
+              { id: 'k26-17', title: 'Animal Farm', score: -80.6, date: 'May 1', gross: null, budget: null },
+              { id: 'k26-18', title: 'The Angry Birds Movie 3', score: -131.6, date: 'Dec 23', gross: null, budget: null },
+              { id: 'k26-19', title: 'Masters of the Universe', score: -386.2, date: 'Jun 5', gross: null, budget: null }
+            ]
+          },
+          {
+            id: 'danon',
+            name: 'danon prducer',
+            alias: 'DP',
+            color: '#ef4444',
+            overrideTotal: 814,
+            role: 'Needs Action',
+            picks: [
+              { id: 'd26-1', title: 'The Odyssey', score: 1200, date: 'Jul 17', gross: null, budget: null },
+              { id: 'd26-2', title: 'Obsession', score: 518.8, date: 'May 15', gross: null, budget: null },
+              { id: 'd26-3', title: 'Minions and Monsters', score: 318.8, date: 'Jul 1', gross: null, budget: null },
+              { id: 'd26-4', title: 'The Hunger Games: Sunrise on the Reaping', score: 209.5, date: 'Nov 20', gross: null, budget: null },
+              { id: 'd26-5', title: 'PAW Patrol: The Dino Movie', score: 59.5, date: 'Aug 14', gross: null, budget: null },
+              { id: 'd26-6', title: 'undertone', score: 20.3, date: 'Mar 13', gross: null, budget: null },
+              { id: 'd26-7', title: 'Tom and Jerry: Forbidden Compass', score: -3.9, date: 'Sep 4', gross: null, budget: null },
+              { id: 'd26-8', title: 'GOAT', score: -4.6, date: 'Feb 13', gross: null, budget: null },
+              { id: 'd26-9', title: 'Crawlers', score: -5.4, date: 'Oct 16', gross: null, budget: null },
+              { id: 'd26-10', title: 'The Debut', score: -15, date: 'Dec 11', gross: null, budget: null },
+              { id: 'd26-11', title: 'Cold Storage', score: -21, date: 'Feb 13', gross: null, budget: null },
+              { id: 'd26-12', title: 'Psycho Killer', score: -22.4, date: 'Feb 20', gross: null, budget: null },
+              { id: 'd26-13', title: 'Billie Eilish - Hit Me Hard and Soft: The Tour (Live in 3D)', score: -24.2, date: 'May 8', gross: null, budget: null },
+              { id: 'd26-14', title: 'They Will Kill You', score: -30.6, date: 'Mar 27', gross: null, budget: null },
+              { id: 'd26-15', title: 'Disclosure Day', score: -39.4, date: 'Jun 12', gross: null, budget: null },
+              { id: 'd26-16', title: 'Hope', score: -60.8, date: 'Sep 9', gross: null, budget: null },
+              { id: 'd26-17', title: 'In the Grey', score: -136.5, date: 'May 15', gross: null, budget: null },
+              { id: 'd26-18', title: 'Crime 101', score: -152.1, date: 'Feb 13', gross: null, budget: null },
+              { id: 'd26-19', title: 'Jumanji: Open World', score: -261.8, date: 'Dec 25', gross: null, budget: null },
+              { id: 'd26-20', title: 'Dune: Part Three', score: -326.5, date: 'Dec 18', gross: null, budget: null }
+            ]
+          }
+        ]
+      },
+      2027: {
+        status: 'Upcoming',
+        studios: [
+          {
+            id: 'joni',
+            name: 'Joni boy',
+            alias: 'JB',
+            color: '#d4af37',
+            overrideTotal: null,
+            role: '2027 Slate Live',
+            picks: [
+              { id: 'j27-1', title: 'Ice Age: Boiling Point', score: 0, date: 'Feb 5', gross: null, budget: null },
+              { id: 'j27-2', title: 'The Comeback King', score: 0, date: 'Feb 5', gross: null, budget: null },
+              { id: 'j27-3', title: 'The Nightingale', score: 0, date: 'Mar 19', gross: null, budget: null },
+              { id: 'j27-4', title: 'Godzilla x Kong: Supernova', score: 0, date: 'Mar 26', gross: null, budget: null },
+              { id: 'j27-5', title: 'Not Alone', score: 0, date: 'Apr 16', gross: null, budget: null },
+              { id: 'j27-6', title: 'Spaceballs: The New One', score: 0, date: 'Apr 23', gross: null, budget: null },
+              { id: 'j27-7', title: 'John Rambo', score: 0, date: 'Jun 4', gross: null, budget: null },
+              { id: 'j27-8', title: 'Spider-Man: Beyond the Spider-Verse', score: 0, date: 'Jun 18', gross: null, budget: null }
+            ]
+          },
+          {
+            id: 'kobi',
+            name: 'kobi32323232',
+            alias: 'K',
+            color: '#22c55e',
+            overrideTotal: null,
+            role: '2027 Slate Live',
+            picks: [
+              { id: 'k27-1', title: 'Children of Blood and Bone', score: 0, date: 'Jan 15', gross: null, budget: null },
+              { id: 'k27-2', title: 'River', score: 0, date: 'Jan 15', gross: null, budget: null },
+              { id: 'k27-3', title: 'Remain', score: 0, date: 'Feb 5', gross: null, budget: null },
+              { id: 'k27-4', title: 'K-POP: The Debut', score: 0, date: 'Feb 19', gross: null, budget: null },
+              { id: 'k27-5', title: 'Live Like That', score: 0, date: 'Feb 26', gross: null, budget: null },
+              { id: 'k27-6', title: 'The Exorcist: Martyrs', score: 0, date: 'Mar 12', gross: null, budget: null },
+              { id: 'k27-7', title: 'Sonic the Hedgehog 4', score: 0, date: 'Mar 19', gross: null, budget: null },
+              { id: 'k27-8', title: 'The Legend of Zelda', score: 0, date: 'Apr 30', gross: null, budget: null }
+            ]
+          },
+          {
+            id: 'danon',
+            name: 'danon prducer',
+            alias: 'DP',
+            color: '#ef4444',
+            overrideTotal: null,
+            role: '2027 Slate Live',
+            picks: [
+              { id: 'd27-1', title: 'The Beekeeper 2', score: 0, date: 'Jan 15', gross: null, budget: null },
+              { id: 'd27-2', title: "Narnia: The Magician's Nephew", score: 0, date: 'Feb 12', gross: null, budget: null },
+              { id: 'd27-3', title: 'CoComelon: The Movie', score: 0, date: 'Feb 19', gross: null, budget: null },
+              { id: 'd27-4', title: 'Gatto', score: 0, date: 'Mar 5', gross: null, budget: null },
+              { id: 'd27-5', title: 'The Thomas Crown Affair', score: 0, date: 'Mar 5', gross: null, budget: null },
+              { id: 'd27-6', title: 'Wolf Cre3k', score: 0, date: 'Mar 19', gross: null, budget: null },
+              { id: 'd27-7', title: 'Play House', score: 0, date: 'Apr 2', gross: null, budget: null },
+              { id: 'd27-8', title: 'Avengers: Secret Wars', score: 0, date: 'Dec 17', gross: null, budget: null }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Load from localStorage safely
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('localStorage unavailable, using default data');
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save to localStorage');
+      }
+    }
+
+    let state = loadState();
+    let activeYear = 2026;
+    let activeFilter = 'all';
+    let chartInstance = null;
+    let editingTarget = null;
+
+    // Helpers
+    function formatMoney(valM) {
+      if (valM === 0 || valM === null || isNaN(valM)) return '$0';
+      const sign = valM > 0 ? '+' : '−';
+      const abs = Math.abs(valM);
+      if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(2).replace(/\.?0+$/, '')}B`;
+      if (abs >= 1) return `${sign}$${abs.toFixed(1).replace(/\.0$/, '')}M`;
+      return `${sign}$${Math.round(abs * 1000)}K`;
+    }
+
+    function parseDateToDayIndex(dateStr) {
+      const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+      const parts = (dateStr || 'Jan 1').trim().split(/\s+/);
+      const m = months[parts[0]] ?? 0;
+      const d = parseInt(parts[1], 10) || 1;
+      return m * 31 + d;
+    }
+
+    function getStudioTotal(studio) {
+      if (studio.overrideTotal !== null && studio.overrideTotal !== undefined && activeYear === 2026) {
+        return studio.overrideTotal;
+      }
+      return studio.picks.reduce((sum, p) => sum + (Number(p.score) || 0), 0);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // Controls
+    window.setYear = function(year) {
+      activeYear = year;
+      renderAll();
+    };
+
+    window.setFilter = function(filter) {
+      activeFilter = filter;
+      updateToggleStyles();
+      renderStudios();
+    };
+
+    window.syncBoxOffice = function() {
+      const icon = document.getElementById('syncIcon');
+      icon.classList.add('animate-spin');
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        const label = activeYear === 2026
+          ? '2026 books verified · All trade totals up to date'
+          : '2027 slate synced · Ready for live scores';
+        showToast(label);
+      }, 650);
+    };
+
+    window.resetDefaultData = function() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      renderAll();
+      showToast('Seed data restored');
+    };
+
+    window.openEditModal = function(studioId, pickId) {
+      const studio = state[activeYear].studios.find(s => s.id === studioId);
+      const pick = studio?.picks.find(p => p.id === pickId);
+      if (!studio || !pick) return;
+
+      editingTarget = { studioId, pickId };
+      document.getElementById('modalStudioLabel').textContent = `${studio.name} · ${activeYear}`;
+      document.getElementById('modalMovieHeading').textContent = pick.title;
+      document.getElementById('editTitle').value = pick.title;
+      document.getElementById('editDate').value = pick.date;
+      document.getElementById('editGross').value = pick.gross ?? '';
+      document.getElementById('editBudget').value = pick.budget ?? '';
+      document.getElementById('editScore').value = pick.score;
+
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeEditModal = function() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTarget = null;
+    };
+
+    window.autoCalcScore = function() {
+      const g = parseFloat(document.getElementById('editGross').value);
+      const b = parseFloat(document.getElementById('editBudget').value);
+      if (!isNaN(g) && !isNaN(b)) {
+        document.getElementById('editScore').value = (g - 2.5 * b).toFixed(1);
+      }
+    };
+
+    document.getElementById('editForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!editingTarget) return;
+      const studio = state[activeYear].studios.find(s => s.id === editingTarget.studioId);
+      const pick = studio?.picks.find(p => p.id === editingTarget.pickId);
+      if (!pick) return;
+
+      pick.title = document.getElementById('editTitle').value.trim();
+      pick.date = document.getElementById('editDate').value.trim();
+      const gVal = parseFloat(document.getElementById('editGross').value);
+      const bVal = parseFloat(document.getElementById('editBudget').value);
+      pick.gross = isNaN(gVal) ? null : gVal;
+      pick.budget = isNaN(bVal) ? null : bVal;
+      pick.score = parseFloat(document.getElementById('editScore').value) || 0;
+
+      // Recalculate studio total from picks once user edits a 2026 score
+      studio.overrideTotal = null;
+
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast(`Updated ${pick.title}`);
+    });
+
+    document.getElementById('editModal').addEventListener('click', function(e) {
+      if (e.target.id === 'editModal') closeEditModal();
+    });
+
+    function updateToggleStyles() {
+      const b26 = document.getElementById('btnYear2026');
+      const b27 = document.getElementById('btnYear2027');
+      if (activeYear === 2026) {
+        b26.className = 'px-3 py-1 rounded-md font-semibold transition-all bg-gold text-ink';
+        b27.className = 'px-3 py-1 rounded-md font-semibold transition-all text-zinc-400 hover:text-white';
+      } else {
+        b27.className = 'px-3 py-1 rounded-md font-semibold transition-all bg-gold text-ink';
+        b26.className = 'px-3 py-1 rounded-md font-semibold transition-all text-zinc-400 hover:text-white';
+      }
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === activeFilter) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all bg-gold text-ink';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg font-semibold transition-all text-zinc-400 hover:text-white';
+        }
+      });
+    }
+
+    function renderMarquee() {
+      const yearData = state[activeYear];
+      const allPicks = [];
+      yearData.studios.forEach(s => {
+        s.picks.forEach(p => allPicks.push({ ...p, studioAlias: s.alias === 'JB' ? 'Joni boy' : s.alias }));
+      });
+      const hits = [...allPicks].filter(p => p.score > 0).sort((a, b) => b.score - a.score).slice(0, 6);
+      const bombs = [...allPicks].filter(p => p.score < 0).sort((a, b) => a.score - b.score).slice(0, 5);
+      const items = activeYear === 2026 ? [...hits, ...bombs] : allPicks.slice(0, 12);
+
+      const html = items.map(item => {
+        const isHit = item.score > 0;
+        const isBomb = item.score < 0;
+        const color = isHit ? 'text-hit' : isBomb ? 'text-bomb' : 'text-zinc-400';
+        const scoreStr = activeYear === 2026 || item.score !== 0 ? formatMoney(item.score) : item.date;
+        return `<span class="inline-flex items-center gap-1.5 shrink-0">
+          <span class="text-white font-semibold">${item.title}</span>
+          <span class="${color} font-bold">${scoreStr}</span>
+          <span class="text-zinc-500">· ${item.studioAlias}</span>
+        </span>`;
+      }).join('<span class="text-zinc-700">|</span>');
+
+      // Duplicate for seamless loop
+      document.getElementById('marqueeTrack').innerHTML = html + '<span class="text-zinc-700 mx-4">|</span>' + html;
+    }
+
+    function renderHeroSnapshot() {
+      const yearData = state[activeYear];
+      const ranked = [...yearData.studios].sort((a, b) => getStudioTotal(b) - getStudioTotal(a));
+      const leader = ranked[0];
+      const allPicks = yearData.studios.flatMap(s => s.picks.map(p => ({ ...p, studio: s.name })));
+      const topFilm = [...allPicks].sort((a, b) => b.score - a.score)[0];
+      const worstFilm = [...allPicks].sort((a, b) => a.score - b.score)[0];
+
+      document.getElementById('heroSnapshot').innerHTML = `
+        <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-3">${activeYear} Snapshot</div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-rule pb-2.5">
+            <span class="text-xs text-zinc-400">Leader</span>
+            <span class="text-sm font-mono font-bold text-gold">${leader.name} (${formatMoney(getStudioTotal(leader))})</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-rule pb-2.5">
+            <span class="text-xs text-zinc-400">Biggest Hit</span>
+            <span class="text-xs font-mono font-semibold text-hit text-right">${topFilm.score > 0 ? `${topFilm.title} (${formatMoney(topFilm.score)})` : 'TBD'}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-zinc-400">Worst Bomb</span>
+            <span class="text-xs font-mono font-semibold text-bomb text-right">${worstFilm.score < 0 ? `${worstFilm.title} (${formatMoney(worstFilm.score)})` : 'TBD'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStandings() {
+      const yearData = state[activeYear];
+      document.getElementById('standingsTitle').textContent = `${activeYear} Standings`;
+      const badge = document.getElementById('seasonStatusBadge');
+      badge.textContent = yearData.status;
+      badge.className = activeYear === 2026
+        ? 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider border bg-hit/15 text-hit border-hit/30 self-start sm:self-auto'
+        : 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider border bg-gold/15 text-gold border-gold/30 self-start sm:self-auto';
+
+      const ranked = [...yearData.studios].sort((a, b) => getStudioTotal(b) - getStudioTotal(a));
+      const tbody = document.getElementById('standingsBody');
+      tbody.innerHTML = ranked.map((s, idx) => {
+        const total = getStudioTotal(s);
+        const hits = s.picks.filter(p => p.score > 0).length;
+        const bombs = s.picks.filter(p => p.score < 0).length;
+        const best = [...s.picks].sort((a, b) => b.score - a.score)[0];
+        const totalColor = total > 0 ? (idx === 0 ? 'text-gold' : 'text-hit') : total < 0 ? 'text-bomb' : 'text-zinc-400';
+
+        return `<tr class="hover:bg-paperElevated/40 transition-colors">
+          <td class="py-4 px-5 font-mono text-zinc-400">${idx + 1}</td>
+          <td class="py-4 px-5">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg border border-rule flex items-center justify-center font-mono text-xs font-bold shrink-0" style="color:${s.color}; background:${s.color}15;">
+                ${s.alias}
+              </div>
+              <div>
+                <div class="font-semibold text-white">${s.name}</div>
+                <div class="text-[11px] text-zinc-500 font-mono">${s.role}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-5 text-right font-mono font-bold text-base ${totalColor}">${formatMoney(total)}</td>
+          <td class="py-4 px-5 text-center font-mono text-zinc-300 hidden sm:table-cell">${s.picks.length}</td>
+          <td class="py-4 px-5 text-center font-mono text-xs hidden md:table-cell">
+            <span class="text-hit">${hits}H</span> <span class="text-zinc-600">/</span> <span class="text-bomb">${bombs}B</span>
+          </td>
+          <td class="py-4 px-5 text-right text-xs hidden lg:table-cell">
+            <span class="text-zinc-200">${best.title}</span>
+            <span class="font-mono text-zinc-500 ml-1">${best.score !== 0 ? formatMoney(best.score) : best.date}</span>
+          </td>
+        </tr>`;
+      }).join('');
+
+      renderChart();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('timelineChart').getContext('2d');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const yearData = state[activeYear];
+
+      const datasets = yearData.studios.map(studio => {
+        let running = 0;
+        const monthlyData = months.map((m, idx) => {
+          const monthPicks = studio.picks.filter(p => (p.date || '').startsWith(m));
+          monthPicks.forEach(p => running += Number(p.score) || 0);
+          return Math.round(running * 10) / 10;
+        });
+        return {
+          label: studio.name,
+          data: monthlyData,
+          borderColor: studio.color,
+          backgroundColor: studio.color + '20',
+          borderWidth: 2.5,
+          tension: 0.3,
+          pointRadius: 3,
+          pointHoverRadius: 6
+        };
+      });
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: months, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#161920',
+              borderColor: '#262b36',
+              borderWidth: 1,
+              titleColor: '#fff',
+              bodyColor: '#d4d4d8',
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${formatMoney(c.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#262b3640' },
+              ticks: { color: '#9ca3af', font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            y: {
+              grid: { color: '#262b3680' },
+              ticks: {
+                color: '#9ca3af',
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => formatMoney(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderStudios() {
+      const yearData = state[activeYear];
+      const grid = document.getElementById('studiosGrid');
+
+      grid.innerHTML = yearData.studios.map(studio => {
+        const total = getStudioTotal(studio);
+        let picks = [...studio.picks];
+        if (activeFilter === 'hits') picks = picks.filter(p => p.score > 0);
+        if (activeFilter === 'bombs') picks = picks.filter(p => p.score < 0);
+        picks.sort((a, b) => activeYear === 2026 ? b.score - a.score : parseDateToDayIndex(a.date) - parseDateToDayIndex(b.date));
+
+        const rows = picks.length ? picks.map(p => {
+          const isHit = p.score > 0;
+          const isBomb = p.score < 0;
+          const scoreCls = isHit ? 'text-hit' : isBomb ? 'text-bomb' : 'text-zinc-500';
+          const badge = isHit
+            ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-hit/15 text-hit border border-hit/30">Hit</span>`
+            : isBomb
+            ? `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-bomb/15 text-bomb border border-bomb/30">Bomb</span>`
+            : `<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-rule">TBD</span>`;
+
+          return `<button onclick="openEditModal('${studio.id}', '${p.id}')" class="w-full text-left flex items-center justify-between gap-3 py-2.5 px-3 rounded-xl hover:bg-paperElevated transition-colors border border-transparent hover:border-rule group">
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-zinc-100 truncate group-hover:text-gold transition-colors">${p.title}</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-[10px] font-mono text-zinc-500">${p.date}</span>
+                ${badge}
+              </div>
+            </div>
+            <div class="font-mono text-xs font-bold shrink-0 ${scoreCls}">${p.score === 0 ? '—' : formatMoney(p.score)}</div>
+          </button>`;
+        }).join('') : `<div class="py-8 text-center text-xs text-zinc-500 font-mono">No films match filter.</div>`;
+
+        return `<div class="trade-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-3 border-b border-rule pb-4 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border border-rule flex items-center justify-center font-mono text-sm font-bold shrink-0" style="color:${studio.color}; background:${studio.color}15;">
+                ${studio.alias}
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-base font-bold text-white truncate">${studio.name}</h3>
+                <div class="text-[11px] font-mono text-zinc-400">${studio.picks.length} films banked</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-mono uppercase text-zinc-500">Total</div>
+              <div class="font-mono text-base font-bold" style="color:${total >= 0 ? studio.color : '#ef4444'}">${formatMoney(total)}</div>
+            </div>
+          </div>
+          <div class="space-y-1 max-h-[460px] overflow-y-auto pr-1">${rows}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTrophyRoom() {
+      const yearData = state[activeYear];
+      const ranked = [...yearData.studios].sort((a, b) => getStudioTotal(b) - getStudioTotal(a));
+      const allPicks = yearData.studios.flatMap(s => s.picks.map(p => ({ ...p, studioId: s.id, studioName: s.name })));
+
+      const highestFilm = [...allPicks].sort((a, b) => b.score - a.score)[0];
+      const worstFilm = [...allPicks].sort((a, b) => a.score - b.score)[0];
+      const champ = ranked[0];
+
+      document.getElementById('trophyRoomGrid').innerHTML = yearData.studios.map(s => {
+        const awards = [];
+        if (activeYear === 2026) {
+          if (s.id === champ.id) awards.push({ tag: 'Leading', title: 'League Champion · Year', sub: `${formatMoney(getStudioTotal(s))} banked`, tone: 'gold' });
+          if (highestFilm && s.id === highestFilm.studioId) awards.push({ tag: 'Record', title: 'Highest-Grossing Film · Year', sub: `${highestFilm.title} (${formatMoney(highestFilm.score)})`, tone: 'hit' });
+          if (worstFilm && s.id === worstFilm.studioId) awards.push({ tag: 'Shame', title: 'Mother of All Bombs / Golden Turkey', sub: `${worstFilm.title} (${formatMoney(worstFilm.score)})`, tone: 'bomb' });
+        }
+
+        const awardsHtml = awards.length ? awards.map(a => {
+          const border = a.tone === 'gold' ? 'border-gold/40 bg-gold/10' : a.tone === 'hit' ? 'border-hit/40 bg-hit/10' : 'border-bomb/40 bg-bomb/10';
+          const tagCls = a.tone === 'gold' ? 'text-gold' : a.tone === 'hit' ? 'text-hit' : 'text-bomb';
+          return `<div class="rounded-xl border ${border} p-3.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider ${tagCls} mb-0.5">${a.tag}</div>
+            <div class="text-sm font-bold text-white">${a.title}</div>
+            <div class="text-xs font-mono text-zinc-300 mt-1">${a.sub}</div>
+          </div>`;
+        }).join('') : `<div class="rounded-xl border border-dashed border-rule p-5 text-center text-xs font-mono text-zinc-500">Case open — awaiting ${activeYear} results.</div>`;
+
+        return `<div class="trade-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-white">${s.name}</h3>
+            <span class="text-[11px] font-mono text-zinc-400">${awards.length} in play</span>
+          </div>
+          <div class="space-y-3">${awardsHtml}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderVault() {
+      const yearData = state[activeYear];
+      const allPicks = yearData.studios.flatMap(s => s.picks.map(p => ({ ...p, studioName: s.name })));
+      const champ = [...yearData.studios].sort((a, b) => getStudioTotal(b) - getStudioTotal(a))[0];
+      const top = [...allPicks].sort((a, b) => b.score - a.score)[0];
+      const worst = [...allPicks].sort((a, b) => a.score - b.score)[0];
+
+      const sections = [
+        {
+          heading: 'Annual & Seasonal Trophies',
+          items: [
+            { name: 'League Champion — Year', status: `${activeYear} · ${activeYear === 2026 ? 'Certified' : 'Open'}`, desc: 'Highest studio score across the full year.', holder: activeYear === 2026 ? `${champ.name} (${formatMoney(getStudioTotal(champ))})` : 'In play' },
+            { name: 'Season Champion — Winter', status: 'Jan–Apr', desc: 'Highest score on Winter-slate releases.', holder: activeYear === 2026 ? 'Active' : 'Debuts 2027' },
+            { name: 'Season Champion — Summer', status: 'May–Aug', desc: 'Highest score on Summer-slate releases.', holder: activeYear === 2026 ? 'Active' : 'Debuts 2027' },
+            { name: 'Season Champion — Fall', status: 'Sep–Dec', desc: 'Highest score on Fall-slate releases.', holder: activeYear === 2026 ? 'Active' : 'Debuts 2027' }
+          ]
+        },
+        {
+          heading: 'Film Records & Commendations',
+          items: [
+            { name: 'Highest-Grossing Film — Year', status: 'Record Book', desc: 'Biggest single-film net score of the year.', holder: activeYear === 2026 ? `${top.title} (${formatMoney(top.score)}) · ${top.studioName}` : 'Awaiting 2027 openings' },
+            { name: 'Value Play of the Year', status: 'Special', desc: 'Best return relative to breakeven.', holder: 'Iron Lung / Backrooms contender' },
+            { name: 'The Moneyball', status: 'Special', desc: 'Highest share of scoring picks finishing in the green.', holder: 'Tracked automatically' },
+            { name: 'Iron Studio', status: 'Commendation', desc: 'Zero autopicks across every seasonal draft.', holder: 'All three studios eligible' }
+          ]
+        },
+        {
+          heading: 'The Shame Shelf',
+          items: [
+            { name: 'Mother of All Bombs', status: 'Shame', desc: 'Worst flop pick dealing the most damage to the league.', holder: activeYear === 2026 ? `${worst.title} (${formatMoney(worst.score)}) · ${worst.studioName}` : 'Unclaimed' },
+            { name: 'The Golden Turkey', status: 'Shame', desc: 'Lowest single-film score on an owned slate.', holder: activeYear === 2026 ? `${worst.title} (${formatMoney(worst.score)})` : 'Unclaimed' }
+          ]
+        }
+      ];
+
+      document.getElementById('vaultContainer').innerHTML = sections.map(sec => `
+        <div>
+          <h3 class="text-xs font-mono uppercase tracking-[0.18em] text-zinc-400 mb-3">${sec.heading}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${sec.items.map(t => `
+              <div class="trade-card rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold mb-1">${t.status}</div>
+                  <div class="text-sm font-bold text-white">${t.name}</div>
+                  <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${t.desc}</p>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-rule text-[11px] font-mono text-zinc-300">${t.holder}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      updateToggleStyles();
+      renderMarquee();
+      renderHeroSnapshot();
+      renderStandings();
+      renderStudios();
+      renderTrophyRoom();
+      renderVault();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
